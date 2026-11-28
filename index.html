@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AstroFit — Космічний фітнес-трекер (PISA-2025)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        .graph-card {
+            transition: all 0.2s ease-in-out;
+        }
+        .graph-card:hover {
+            transform: translateY(-2px);
+        }
+        .graph-card.selected {
+            border-color: #38bdf8;
+            background-color: rgba(56, 189, 248, 0.1);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden bg-slate-950 text-slate-100">
+
+    <!-- TOP HEADER / PISA APP BAR -->
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-3 flex flex-wrap items-center justify-between shrink-0 shadow-md">
+        <div class="flex items-center space-x-3">
+            <div class="bg-cyan-500/20 text-cyan-400 p-2 rounded-xl border border-cyan-500/30">
+                <i class="fa-solid me-1 fa-user-astronaut text-xl"></i>
+            </div>
+            <div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950 px-2 py-0.5 rounded border border-cyan-800">PISA-2025</span>
+                    <h1 class="font-bold text-lg text-slate-100 leading-tight">AstroFit: Космічний фітнес-трекер</h1>
+                </div>
+                <p class="text-xs text-slate-400">Галузь: Навчання в цифровому світі | Підшкала: Моделювання</p>
+            </div>
+        </div>
+
+        <!-- STAGE NAVIGATION TABS -->
+        <div class="flex items-center space-x-1 bg-slate-950 p-1 rounded-xl border border-slate-800 my-2 md:my-0">
+            <button id="nav-stage-1" onclick="switchStage(1)" class="stage-tab px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">1. Демонстрація</button>
+            <button id="nav-stage-2" onclick="switchStage(2)" class="stage-tab px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">2. Тренування</button>
+            <button id="nav-stage-3" onclick="switchStage(3)" class="stage-tab px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">3. Застосування</button>
+            <button id="nav-stage-4" onclick="switchStage(4)" class="stage-tab px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition">4. Оцінювання PISA</button>
+        </div>
+
+        <!-- SCORE ACCUMULATOR DISPLAY -->
+        <div class="flex items-center space-x-4">
+            <div class="text-right">
+                <div class="text-xs text-slate-400">Накопичено балів</div>
+                <div class="text-lg font-black text-amber-400 flex items-center justify-end space-x-1">
+                    <i class="fa-solid fa-trophy text-amber-500 text-sm"></i>
+                    <span id="total-score-display">0</span> <span class="text-xs font-normal text-slate-400">/ 761</span>
+                </div>
+            </div>
+            <button onclick="showInfoModal()" class="text-slate-400 hover:text-cyan-400 transition p-2 text-lg">
+                <i class="fa-solid fa-circle-info"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT VIEW AREA -->
+    <main class="flex-1 overflow-hidden relative">
+
+        <!-- ========================================================================= -->
+        <!-- STAGE 1: DEMONSTRATION (CONCEPTUAL CHECK) -->
+        <!-- ========================================================================= -->
+        <div id="stage-1" class="stage-view absolute inset-0 p-6 overflow-y-auto custom-scrollbar flex flex-col items-center">
+            <div class="max-w-4xl w-full space-y-6">
+                <!-- Intro Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <div class="flex items-start space-x-4">
+                        <div class="bg-indigo-500/20 text-indigo-400 p-3 rounded-xl border border-indigo-500/30 shrink-0">
+                            <i class="fa-solid fa-microscope text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-white mb-1">Етап 1: Демонстрація — Базові принципи експериментування</h2>
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                Унеможливте вплив зайвих чинників за допомогою принципу <strong class="text-cyan-400">VOTS (Vary One Thing at a Time / Контроль змінних)</strong>.
+                                Щоб дослідити точний вплив один вид фізичної активності на здоров'я космонавта, змінюйте лише один параметр за раз, залишаючи інші стабільними.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Task 1.1 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-cyan-400 tracking-wider uppercase">Завдання 1.1 — Вибір стратегії VOTS</span>
+                        <span id="st1-q1-status" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">Не виконано</span>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-100">
+                        Дослідник хоче з'ясувати точний вплив тривалості <span class="text-amber-400 font-bold">Бігу</span> на рівень фізичної форми. Яку з наведених послідовностей експериментів обрано правильно?
+                    </h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center p-4 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer transition">
+                            <input type="radio" name="st1_q1" value="A" class="w-4 h-4 text-cyan-500 focus:ring-cyan-500">
+                            <span class="ml-3 text-sm text-slate-300">
+                                <strong>Варіант А:</strong> Дослід 1 (Біг: 1h, Велоспорт: 2h, Сон: 8h) → Дослід 2 (Біг: 2h, Велоспорт: 0h, Сон: 6h) → Дослід 3 (Біг: 3h, Велоспорт: 1h, Сон: 9h)
+                            </span>
+                        </label>
+                        <label class="flex items-center p-4 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer transition">
+                            <input type="radio" name="st1_q1" value="B" class="w-4 h-4 text-cyan-500 focus:ring-cyan-500">
+                            <span class="ml-3 text-sm text-slate-300">
+                                <strong>Варіант B (Правильний VOTS):</strong> Дослід 1 (Біг: 1h, Велоспорт: 2h, Сон: 8h) → Дослід 2 (Біг: 2h, Велоспорт: 2h, Сон: 8h) → Дослід 3 (Біг: 3h, Велоспорт: 2h, Сон: 8h)
+                            </span>
+                        </label>
+                        <label class="flex items-center p-4 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer transition">
+                            <input type="radio" name="st1_q1" value="C" class="w-4 h-4 text-cyan-500 focus:ring-cyan-500">
+                            <span class="ml-3 text-sm text-slate-300">
+                                <strong>Варіант C:</strong> Дослід 1 (Біг: 0h, Велоспорт: 0h, Сон: 8h) → Дослід 2 (Біг: 2h, Велоспорт: 3h, Сон: 8h) → Дослід 3 (Біг: 4h, Велоспорт: 5h, Сон: 8h)
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Task 1.2 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-cyan-400 tracking-wider uppercase">Завдання 1.2 — Інтерпретація базової залежності</span>
+                        <span id="st1-q2-status" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">Не виконано</span>
+                    </div>
+                    <h3 class="text-base font-semibold text-slate-100">
+                        Розгляньте графік підсумкового показника фітнесу від тривалості стрибків зі скакалкою. Як поводиться залежність?
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex justify-center items-center">
+                            <!-- SVG Mini Graph: Plateau curve -->
+                            <svg class="w-64 h-36" viewBox="0 0 200 120">
+                                <line x1="20" y1="100" x2="190" y2="100" stroke="#475569" stroke-width="2"/>
+                                <line x1="20" y1="10" x2="20" y2="100" stroke="#475569" stroke-width="2"/>
+                                <path d="M 20 95 Q 70 30, 120 30 T 190 30" fill="none" stroke="#38bdf8" stroke-width="3"/>
+                                <text x="100" y="115" fill="#94a3b8" font-size="10" text-anchor="middle">Час вправ (години)</text>
+                                <text x="10" y="55" fill="#94a3b8" font-size="10" text-anchor="middle" transform="rotate(-90 10,55)">Бали (0-100)</text>
+                            </svg>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer text-xs">
+                                <input type="radio" name="st1_q2" value="A" class="w-4 h-4 text-cyan-500">
+                                <span class="ml-2 text-slate-300">Нескінченне лінійне зростання</span>
+                            </label>
+                            <label class="flex items-center p-3 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer text-xs">
+                                <input type="radio" name="st1_q2" value="B" class="w-4 h-4 text-cyan-500">
+                                <span class="ml-2 text-slate-300">Початкове зростання з подальшим виходом на плато (насичення)</span>
+                            </label>
+                            <label class="flex items-center p-3 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-700 cursor-pointer text-xs">
+                                <input type="radio" name="st1_q2" value="C" class="w-4 h-4 text-cyan-500">
+                                <span class="ml-2 text-slate-300">Різке падіння показників після 1 години</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button onclick="submitStage1()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-6 py-3 rounded-xl shadow-lg transition flex items-center space-x-2">
+                        <span>Завершити Етап 1 і перейти до Лабораторії</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- STAGE 2: TRAINING (INTERACTIVE LAB & MODELING) -->
+        <!-- ========================================================================= -->
+        <div id="stage-2" class="stage-view absolute inset-0 p-4 hidden grid grid-cols-1 lg:grid-cols-12 gap-4 h-full overflow-hidden">
+            
+            <!-- LEFT PANEL: EXPERIMENTAL LAB (5 Cols) -->
+            <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col h-full overflow-hidden shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 shrink-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-flask-vial text-cyan-400 text-lg"></i>
+                        <h2 class="font-bold text-white text-base">Експериментальна лабораторія</h2>
+                    </div>
+                    <span class="text-xs bg-slate-800 text-cyan-400 px-2.5 py-1 rounded-md border border-slate-700">3 Змінні + Сон</span>
+                </div>
+
+                <!-- CONTROLS FORM -->
+                <div class="space-y-4 overflow-y-auto custom-scrollbar pr-1 flex-1">
+                    <p class="text-xs text-slate-400">
+                        Встановіть тривалість активностей та запустіть симуляцію. Використовуйте правило <strong>VOTS</strong> (змінюйте лише один параметр за раз).
+                    </p>
+
+                    <!-- Slider: Running -->
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-semibold text-slate-200 flex items-center">
+                                <i class="fa-solid fa-person-running text-amber-400 w-5"></i> Біг (години):
+                            </label>
+                            <span id="val-s2-run" class="text-xs font-bold text-cyan-400">0.0 год</span>
+                        </div>
+                        <input type="range" id="input-s2-run" min="0" max="5" step="0.5" value="0" oninput="updateSliderVal('s2-run')" class="w-4/5 accent-cyan-400 cursor-pointer">
+                    </div>
+
+                    <!-- Slider: Cycling -->
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-semibold text-slate-200 flex items-center">
+                                <i class="fa-solid fa-person-biking text-emerald-400 w-5"></i> Велоспорт (години):
+                            </label>
+                            <span id="val-s2-cycle" class="text-xs font-bold text-cyan-400">0.0 год</span>
+                        </div>
+                        <input type="range" id="input-s2-cycle" min="0" max="5" step="0.5" value="0" oninput="updateSliderVal('s2-cycle')" class="w-4/5 accent-cyan-400 cursor-pointer">
+                    </div>
+
+                    <!-- Slider: Jump Rope -->
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-semibold text-slate-200 flex items-center">
+                                <i class="fa-solid fa-bolt text-purple-400 w-5"></i> Стрибки зі скакалкою (години):
+                            </label>
+                            <span id="val-s2-jump" class="text-xs font-bold text-cyan-400">0.0 год</span>
+                        </div>
+                        <input type="range" id="input-s2-jump" min="0" max="5" step="0.5" value="0" oninput="updateSliderVal('s2-jump')" class="w-4/5 accent-cyan-400 cursor-pointer">
+                    </div>
+
+                    <!-- Moderator Variable: Sleep -->
+                    <div class="bg-slate-950 p-3 rounded-xl border border-indigo-900/50 bg-indigo-950/10">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-semibold text-indigo-300 flex items-center">
+                                <i class="fa-solid fa-moon text-indigo-400 w-5"></i> Тривалість сну (Модератор):
+                            </label>
+                            <span id="val-s2-sleep" class="text-xs font-bold text-indigo-400">8.0 год</span>
+                        </div>
+                        <input type="range" id="input-s2-sleep" min="4" max="10" step="0.5" value="8" oninput="updateSliderVal('s2-sleep')" class="w-4/5 accent-indigo-400 cursor-pointer">
+                    </div>
+
+                    <button onclick="runExperiment(2)" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2.5 rounded-xl shadow-lg transition flex items-center justify-center space-x-2 text-sm">
+                        <i class="fa-solid fa-play"></i>
+                        <span>Запустити вимірювання (Симуляція)</span>
+                    </button>
+
+                    <!-- LOG TABLE -->
+                    <div class="border border-slate-800 rounded-xl overflow-hidden mt-3">
+                        <div class="bg-slate-950 px-3 py-2 text-xs font-bold text-slate-400 flex justify-between">
+                            <span>Історія експериментів (Digital Trace)</span>
+                            <span id="s2-vots-badge" class="text-xs text-emerald-400">VOTS Статус: OK</span>
+                        </div>
+                        <div class="max-h-40 overflow-y-auto custom-scrollbar bg-slate-950/50">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="text-slate-500 border-b border-slate-800">
+                                        <th class="p-2">#</th>
+                                        <th class="p-2">Біг</th>
+                                        <th class="p-2">Вело</th>
+                                        <th class="p-2">Скакалка</th>
+                                        <th class="p-2">Сон</th>
+                                        <th class="p-2 font-bold text-cyan-400">Фітнес</th>
+                                        <th class="p-2 text-right">VOTS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="s2-log-body" class="divide-y divide-slate-800/50 text-slate-300">
+                                    <tr><td colspan="7" class="p-3 text-center text-slate-500 italic">Експериментів ще не проведено</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: MODEL BUILDING (7 Cols) -->
+            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col h-full overflow-hidden shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 shrink-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-chart-line text-amber-400 text-lg"></i>
+                        <h2 class="font-bold text-white text-base">Місце для створення цифрової моделі</h2>
+                    </div>
+                    <span class="text-xs text-slate-400">Оберіть графіки за даними лабораторії</span>
+                </div>
+
+                <div class="space-y-4 overflow-y-auto custom-scrollbar pr-1 flex-1">
+                    <!-- MODEL SELECTOR 1: RUNNING -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <h3 class="text-sm font-semibold text-slate-200 mb-2 flex items-center justify-between">
+                            <span>1. Модель впливу бігу</span>
+                            <span class="text-xs text-slate-400">Очікується аналіз</span>
+                        </h3>
+                        <div class="grid grid-cols-3 gap-2" id="s2-model-run">
+                            <!-- Cards generated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- MODEL SELECTOR 2: CYCLING -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <h3 class="text-sm font-semibold text-slate-200 mb-2">2. Модель впливу велоспорту</h3>
+                        <div class="grid grid-cols-3 gap-2" id="s2-model-cycle">
+                            <!-- Cards generated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- MODEL SELECTOR 3: JUMP ROPE -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <h3 class="text-sm font-semibold text-slate-200 mb-2">3. Модель впливу стрибків зі скакалкою</h3>
+                        <div class="grid grid-cols-3 gap-2" id="s2-model-jump">
+                            <!-- Cards generated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800 flex justify-between items-center shrink-0">
+                    <div class="text-xs text-slate-400">
+                        Проведено випробувань VOTS: <span id="s2-vots-count" class="font-bold text-amber-400">0</span>
+                    </div>
+                    <button onclick="submitStage2()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2 rounded-xl transition text-sm flex items-center space-x-2">
+                        <span>Зберегти модель та перейти далі</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- STAGE 3: APPLICATION (COMPLEX MODERATOR & HYDRATION) -->
+        <!-- ========================================================================= -->
+        <div id="stage-3" class="stage-view absolute inset-0 p-4 hidden grid grid-cols-1 lg:grid-cols-12 gap-4 h-full overflow-hidden">
+            
+            <!-- LEFT PANEL: ADVANCED LAB (5 Cols) -->
+            <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col h-full overflow-hidden shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 shrink-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-flask-vial text-purple-400 text-lg"></i>
+                        <h2 class="font-bold text-white text-base">Розширена лабораторія (Застосування)</h2>
+                    </div>
+                    <span class="text-xs bg-purple-950 text-purple-300 px-2.5 py-1 rounded-md border border-purple-800">Модератор: Гідратація</span>
+                </div>
+
+                <div class="space-y-3 overflow-y-auto custom-scrollbar pr-1 flex-1">
+                    <p class="text-xs text-slate-400">
+                        Додано нові вправи та змінну-модератор <strong class="text-cyan-400">Рівень гідратації (вода)</strong>. Проведіть 12 контрольованих випробувань для виявлення прихованої залежності!
+                    </p>
+
+                    <!-- Slider: Weightlifting -->
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-semibold text-slate-200 flex items-center">
+                                <i class="fa-solid fa-dumbbell text-rose-400 w-5"></i> Важка атлетика (години):
+                            </label>
+                            <span id="val-s3-weight" class="text-xs font-bold text-cyan-400">0.0 год</span>
+                        </div>
+                        <input type="range" id="input-s3-weight" min="0" max="5" step="0.5" value="0" oninput="updateSliderVal('s3-weight')" class="w-4/5 accent-cyan-400 cursor-pointer">
+                    </div>
+
+                    <!-- Slider: Aerobics -->
+                    <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-semibold text-slate-200 flex items-center">
+                                <i class="fa-solid fa-child-reaching text-sky-400 w-5"></i> Аеробіка (години):
+                            </label>
+                            <span id="val-s3-aero" class="text-xs font-bold text-cyan-400">0.0 год</span>
+                        </div>
+                        <input type="range" id="input-s3-aero" min="0" max="5" step="0.5" value="0" oninput="updateSliderVal('s3-aero')" class="w-4/5 accent-cyan-400 cursor-pointer">
+                    </div>
+
+                    <!-- Moderator: Hydration -->
+                    <div class="bg-slate-950 p-3 rounded-xl border border-cyan-800/60 bg-cyan-950/20">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-semibold text-cyan-300 flex items-center">
+                                <i class="fa-solid fa-droplet text-cyan-400 w-5"></i> Рівень гідратації (води в день):
+                            </label>
+                            <span id="val-s3-hydra" class="text-xs font-bold text-cyan-400">1.0 Л</span>
+                        </div>
+                        <input type="range" id="input-s3-hydra" min="0.5" max="3.5" step="0.5" value="1.0" oninput="updateSliderVal('s3-hydra')" class="w-4/5 accent-cyan-400 cursor-pointer">
+                    </div>
+
+                    <button onclick="runExperiment(3)" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 rounded-xl shadow-lg transition flex items-center justify-center space-x-2 text-sm">
+                        <i class="fa-solid fa-play"></i>
+                        <span>Провести вимірювання (Етап 3)</span>
+                    </button>
+
+                    <!-- LOG TABLE STAGE 3 -->
+                    <div class="border border-slate-800 rounded-xl overflow-hidden mt-2">
+                        <div class="bg-slate-950 px-3 py-1.5 text-xs font-bold text-slate-400 flex justify-between items-center">
+                            <span>Прогрес експериментів з Гідратацією:</span>
+                            <span id="s3-exp-counter" class="text-xs text-amber-400 font-bold">0 / 12 випробувань</span>
+                        </div>
+                        <div class="max-h-36 overflow-y-auto custom-scrollbar bg-slate-950/50">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="text-slate-500 border-b border-slate-800">
+                                        <th class="p-2">#</th>
+                                        <th class="p-2">Важка атл.</th>
+                                        <th class="p-2">Аеробіка</th>
+                                        <th class="p-2">Вода (Л)</th>
+                                        <th class="p-2 font-bold text-cyan-400">Фітнес</th>
+                                        <th class="p-2 text-right">VOTS</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="s3-log-body" class="divide-y divide-slate-800/50 text-slate-300">
+                                    <tr><td colspan="6" class="p-3 text-center text-slate-500 italic">Випробування не розпочато</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: COMPLEX MODERATED MODELS -->
+            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col h-full overflow-hidden shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 shrink-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-diagram-project text-cyan-400 text-lg"></i>
+                        <h2 class="font-bold text-white text-base">Моделювання модераторного ефекту</h2>
+                    </div>
+                    <span class="text-xs text-slate-400">Оберіть двофакторні графіки</span>
+                </div>
+
+                <div class="space-y-4 overflow-y-auto custom-scrollbar pr-1 flex-1">
+                    <!-- Complex Graph Selection 1 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <h3 class="text-sm font-semibold text-slate-200 mb-2">
+                            1. Залежність важкої атлетики від рівня гідратації
+                        </h3>
+                        <div class="grid grid-cols-2 gap-3" id="s3-model-weight">
+                            <!-- JS dynamic choices -->
+                        </div>
+                    </div>
+
+                    <!-- Complex Graph Selection 2 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                        <h3 class="text-sm font-semibold text-slate-200 mb-2">
+                            2. Залежність аеробіки від рівня гідратації
+                        </h3>
+                        <div class="grid grid-cols-2 gap-3" id="s3-model-aero">
+                            <!-- JS dynamic choices -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800 flex justify-between items-center shrink-0">
+                    <div class="text-xs text-slate-400">
+                        Правильних серій VOTS з гідратацією: <span id="s3-vots-hydra-count" class="font-bold text-purple-400">0</span>
+                    </div>
+                    <button onclick="submitStage3()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 py-2 rounded-xl transition text-sm flex items-center space-x-2">
+                        <span>Завершити дослідження та сформувати звіт PISA</span>
+                        <i class="fa-solid fa-square-check"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- STAGE 4: PISA RESULTS & DIGITAL FOOTPRINT REPORT -->
+        <!-- ========================================================================= -->
+        <div id="stage-4" class="stage-view absolute inset-0 p-6 overflow-y-auto custom-scrollbar hidden flex flex-col items-center">
+            <div class="max-w-4xl w-full space-y-6">
+                
+                <!-- Main PISA Score Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 text-slate-800/30 text-9xl font-black pointer-events-none">PISA</div>
+                    
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-6">
+                        <div>
+                            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">Підсумковий звіт PISA-2025</span>
+                            <h2 class="text-2xl font-black text-white mt-1">Оцінка цифрового сліду (Digital Footprint)</h2>
+                            <p class="text-xs text-slate-400 mt-1">Галузь: Навчання в цифровому світі — Підшкала «Моделювання»</p>
+                        </div>
+                        <div class="bg-slate-950 px-6 py-4 rounded-2xl border border-slate-800 text-center shrink-0">
+                            <div class="text-xs text-slate-400 uppercase font-semibold">Підсумковий бал PISA</div>
+                            <div id="pisa-final-score" class="text-4xl font-black text-amber-400 my-1">0</div>
+                            <div id="pisa-level-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-300">Рівень 0</div>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown by Stages -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                            <div class="text-xs text-slate-400">Етап 1: Демонстрація</div>
+                            <div id="score-st1" class="text-xl font-bold text-cyan-400 mt-1">0 / 100 балів</div>
+                            <div class="text-[10px] text-slate-500 mt-1">Розуміння VOTS та графіків</div>
+                        </div>
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                            <div class="text-xs text-slate-400">Етап 2: Тренування</div>
+                            <div id="score-st2" class="text-xl font-bold text-emerald-400 mt-1">0 / 250 балів</div>
+                            <div class="text-[10px] text-slate-500 mt-1">Лабораторія + Однофакторні моделі</div>
+                        </div>
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                            <div class="text-xs text-slate-400">Етап 3: Застосування</div>
+                            <div id="score-st3" class="text-xl font-bold text-purple-400 mt-1">0 / 411 балів</div>
+                            <div class="text-[10px] text-slate-500 mt-1">Контроль гідратації + Модерація</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Competency Detailed Analysis Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+                    <h3 class="text-base font-bold text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-magnifying-glass-chart text-cyan-400"></i>
+                        <span>Аналіз стратегії дослідника (Автоматичний аналіз log-файлів)</span>
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                            <div class="text-xs text-slate-400">Дотримання принципу VOTS (Контроль змінних)</div>
+                            <div class="flex items-center space-x-3">
+                                <div class="flex-1 bg-slate-800 h-3 rounded-full overflow-hidden">
+                                    <div id="vots-percentage-bar" class="bg-cyan-400 h-full w-0 transition-all duration-500"></div>
+                                </div>
+                                <span id="vots-percentage-text" class="text-xs font-bold text-cyan-400">0%</span>
+                            </div>
+                            <p id="vots-feedback" class="text-[11px] text-slate-400 pt-1">Аналіз ще не проведено.</p>
+                        </div>
+
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                            <div class="text-xs text-slate-400">Виявлення модераторного ефекту Гідратації</div>
+                            <div id="moderator-status-text" class="text-sm font-bold text-amber-400">Не виявлено</div>
+                            <p id="moderator-feedback" class="text-[11px] text-slate-400">Виконайте серію з 12 випробувань у розширеній лабораторії.</p>
+                        </div>
+                    </div>
+
+                    <!-- PISA Level Descriptions Grid -->
+                    <div class="border-t border-slate-800 pt-4 mt-4">
+                        <h4 class="text-xs font-bold uppercase text-slate-400 mb-3">Опис досягнутого рівня PISA-2025:</h4>
+                        <div id="pisa-level-description-box" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+                            Очікування результатів...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center space-x-4 pt-2">
+                    <button onclick="resetSimulation()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-6 py-3 rounded-xl transition text-sm flex items-center space-x-2">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Пройти симуляцію знову</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL INFO DIALOG -->
+    <div id="info-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="font-bold text-white text-base">Про симулятор AstroFit (PISA-2025)</h3>
+                <button onclick="closeInfoModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
+                <p><strong>Мета:</strong> Перевірити здатність учнів досліджувати складні системи, аналізувати взаємозв'язки за допомогою методів <em>Controlled Experiments (VOTS)</em>.</p>
+                <p><strong>Критерії шкали PISA (до 761 балів):</strong></p>
+                <ul class="list-disc pl-5 space-y-1 text-slate-400">
+                    <li><strong class="text-emerald-400">Рівень 6 (678-761 б.):</strong> Послідовний VOTS, виявлення модератора гідратації, 100% точність моделей.</li>
+                    <li><strong class="text-cyan-400">Рівні 4–5 (566-645 б.):</strong> Частковий VOTS, вибір графіків без повного врахування модерації.</li>
+                    <li><strong class="text-amber-400">Рівень 3 (~486 б.):</strong> Спрощені графіки, хаотичні випробування.</li>
+                    <li><strong class="text-rose-400">0 балів:</strong> Одночасна зміна багатьох параметрів.</li>
+                </ul>
+            </div>
+            <button onclick="closeInfoModal()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 rounded-xl text-xs transition">Зрозуміло</button>
+        </div>
+    </div>
+
+    <script>
+        /* STATE MANAGEMENT OBJECT */
+        const state = {
+            currentStage: 1,
+            scores: {
+                stage1: 0,
+                stage2: 0,
+                stage3: 0,
+                total: 0,
+                pisaLevel: 'Рівень 0'
+            },
+            logs: {
+                stage2: [],
+                stage3: []
+            },
+            models: {
+                stage2: { run: null, cycle: null, jump: null },
+                stage3: { weight: null, aero: null }
+            },
+            lastInputs: {
+                stage2: null,
+                stage3: null
+            }
+        };
+
+        /* MODEL GRAPH DEFINITIONS WITH SVGS */
+        const GRAPH_OPTIONS_S2 = [
+            { id: 'linear', title: 'Лінійне зростання', svg: `<path d="M 10 70 L 90 10" fill="none" stroke="#38bdf8" stroke-width="3"/>` },
+            { id: 'plateau', title: 'Плато (Насичення)', svg: `<path d="M 10 70 Q 40 15, 90 15" fill="none" stroke="#38bdf8" stroke-width="3"/>` },
+            { id: 'no_effect', title: 'Відсутність впливу', svg: `<line x1="10" y1="40" x2="90" y2="40" stroke="#38bdf8" stroke-width="3"/>` }
+        ];
+
+        const GRAPH_OPTIONS_S3 = [
+            { 
+                id: 'mod_strong', 
+                title: 'Залежність від води (При низькій вода = 0 ефекту)', 
+                svg: `<path d="M 10 70 L 90 70" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3,3"/><path d="M 10 70 L 90 15" stroke="#38bdf8" stroke-width="3"/>` 
+            },
+            { 
+                id: 'mod_weak', 
+                title: 'Незначна різниця при зміні води', 
+                svg: `<path d="M 10 65 L 90 25" stroke="#94a3b8" stroke-width="2"/><path d="M 10 55 L 90 15" stroke="#38bdf8" stroke-width="2"/>` 
+            }
+        ];
+
+        /* INITIALIZATION ON WINDOW LOAD */
+        window.onload = function() {
+            renderModelSelectors();
+            updateStageUI();
+        };
+
+        /* UI STATE SYNC */
+        function updateStageUI() {
+            switchStage(state.currentStage);
+        }
+
+        /* UI NAVIGATION */
+        function switchStage(stageNum) {
+            state.currentStage = stageNum;
+            document.querySelectorAll('.stage-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`stage-${stageNum}`).classList.remove('hidden');
+
+            // Update Tab styles
+            document.querySelectorAll('.stage-tab').forEach((tab, idx) => {
+                if (idx + 1 === stageNum) {
+                    tab.classList.add('bg-cyan-500', 'text-slate-950', 'shadow');
+                    tab.classList.remove('text-slate-400');
+                } else {
+                    tab.classList.remove('bg-cyan-500', 'text-slate-950', 'shadow');
+                    tab.classList.add('text-slate-400');
+                }
+            });
+
+            if (stageNum === 4) {
+                calculateFinalPisaScore();
+            }
+        }
+
+        function updateSliderVal(id) {
+            const val = document.getElementById(`input-${id}`).value;
+            const unit = id.includes('hydra') ? ' Л' : ' год';
+            document.getElementById(`val-${id}`).innerText = parseFloat(val).toFixed(1) + unit;
+        }
+
+        function renderModelSelectors() {
+            // Stage 2 Options
+            ['run', 'cycle', 'jump'].forEach(activity => {
+                const container = document.getElementById(`s2-model-${activity}`);
+                container.innerHTML = GRAPH_OPTIONS_S2.map(opt => `
+                    <div onclick="selectModel(2, '${activity}', '${opt.id}')" id="s2-card-${activity}-${opt.id}" class="graph-card bg-slate-900 border border-slate-800 rounded-lg p-2 cursor-pointer text-center hover:border-slate-700">
+                        <svg class="w-full h-12 bg-slate-950 rounded mb-1" viewBox="0 0 100 80">
+                            <line x1="5" y1="75" x2="95" y2="75" stroke="#334155" stroke-width="1"/>
+                            <line x1="5" y1="5" x2="5" y2="75" stroke="#334155" stroke-width="1"/>
+                            ${opt.svg}
+                        </svg>
+                        <span class="text-[10px] font-semibold text-slate-300 leading-tight block">${opt.title}</span>
+                    </div>
+                `).join('');
+            });
+
+            // Stage 3 Options
+            ['weight', 'aero'].forEach(activity => {
+                const container = document.getElementById(`s3-model-${activity}`);
+                container.innerHTML = GRAPH_OPTIONS_S3.map(opt => `
+                    <div onclick="selectModel(3, '${activity}', '${opt.id}')" id="s3-card-${activity}-${opt.id}" class="graph-card bg-slate-900 border border-slate-800 rounded-lg p-2.5 cursor-pointer text-center hover:border-slate-700">
+                        <svg class="w-full h-16 bg-slate-950 rounded mb-1" viewBox="0 0 100 80">
+                            <line x1="5" y1="75" x2="95" y2="75" stroke="#334155" stroke-width="1"/>
+                            <line x1="5" y1="5" x2="5" y2="75" stroke="#334155" stroke-width="1"/>
+                            ${opt.svg}
+                        </svg>
+                        <span class="text-xs font-semibold text-slate-300 leading-tight block">${opt.title}</span>
+                    </div>
+                `).join('');
+            });
+        }
+
+        function selectModel(stage, activity, modelId) {
+            state.models[`stage${stage}`][activity] = modelId;
+            
+            // UI Toggle
+            const options = stage === 2 ? GRAPH_OPTIONS_S2 : GRAPH_OPTIONS_S3;
+            options.forEach(opt => {
+                const card = document.getElementById(`s${stage}-card-${activity}-${opt.id}`);
+                if (card) {
+                    if (opt.id === modelId) {
+                        card.classList.add('selected');
+                    } else {
+                        card.classList.remove('selected');
+                    }
+                }
+            });
+        }
+
+        /* SIMULATION CALCULATIONS & VOTS LOGIC */
+        function runExperiment(stage) {
+            let inputs = {};
+            let fitness = 20; // Base score
+            let isVOTS = false;
+
+            if (stage === 2) {
+                const run = parseFloat(document.getElementById('input-s2-run').value);
+                const cycle = parseFloat(document.getElementById('input-s2-cycle').value);
+                const jump = parseFloat(document.getElementById('input-s2-jump').value);
+                const sleep = parseFloat(document.getElementById('input-s2-sleep').value);
+
+                inputs = { run, cycle, jump, sleep };
+
+                // Physics/Physiology formula
+                const sleepMult = Math.min(1.0, sleep / 8.0);
+                const runContrib = 30 * (1 - Math.exp(-0.8 * run)); // Plateau
+                const cycleContrib = 7 * cycle; // Linear
+                const jumpContrib = Math.min(25, 8 * jump); // Linear cap
+
+                fitness = Math.min(100, Math.round(20 + (runContrib + cycleContrib + jumpContrib) * sleepMult));
+
+                // Check VOTS
+                isVOTS = checkVOTS(inputs, state.lastInputs.stage2);
+                state.lastInputs.stage2 = { ...inputs };
+
+                state.logs.stage2.push({
+                    id: state.logs.stage2.length + 1,
+                    inputs,
+                    fitness,
+                    isVOTS
+                });
+
+                renderLogTable(2);
+            } else if (stage === 3) {
+                const weight = parseFloat(document.getElementById('input-s3-weight').value);
+                const aero = parseFloat(document.getElementById('input-s3-aero').value);
+                const hydra = parseFloat(document.getElementById('input-s3-hydra').value);
+
+                inputs = { weight, aero, hydra };
+
+                // Moderated calculation: Weightlifting is VERY sensitive to hydration
+                const hydraFactor = Math.min(1.2, hydra / 2.0);
+                const weightContrib = weight * 12 * (hydra < 1.5 ? 0.2 : hydraFactor);
+                const aeroContrib = 20 * (1 - Math.exp(-0.6 * aero)) * Math.sqrt(hydra / 2.0);
+
+                fitness = Math.min(100, Math.round(20 + weightContrib + aeroContrib));
+
+                isVOTS = checkVOTS(inputs, state.lastInputs.stage3);
+                state.lastInputs.stage3 = { ...inputs };
+
+                state.logs.stage3.push({
+                    id: state.logs.stage3.length + 1,
+                    inputs,
+                    fitness,
+                    isVOTS
+                });
+
+                renderLogTable(3);
+            }
+        }
+
+        function checkVOTS(current, previous) {
+            if (!previous) return true; // Baseline experiment
+            let changedCount = 0;
+            for (let key in current) {
+                if (Math.abs(current[key] - previous[key]) > 0.01) {
+                    changedCount++;
+                }
+            }
+            return changedCount === 1; // Exactly 1 variable changed
+        }
+
+        function renderLogTable(stage) {
+            const logs = state.logs[`stage${stage}`];
+            const tbody = document.getElementById(`s${stage}-log-body`);
+            tbody.innerHTML = '';
+
+            let votsValidCount = 0;
+
+            logs.slice().reverse().forEach((log) => {
+                if (log.isVOTS) votsValidCount++;
+
+                const tr = document.createElement('tr');
+                if (stage === 2) {
+                    tr.innerHTML = `
+                        <td class="p-2 font-mono text-slate-500">#${log.id}</td>
+                        <td class="p-2">${log.inputs.run}h</td>
+                        <td class="p-2">${log.inputs.cycle}h</td>
+                        <td class="p-2">${log.inputs.jump}h</td>
+                        <td class="p-2 text-indigo-400">${log.inputs.sleep}h</td>
+                        <td class="p-2 font-bold text-cyan-400">${log.fitness}</td>
+                        <td class="p-2 text-right">${log.isVOTS ? '<span class="text-emerald-400">✓ VOTS</span>' : '<span class="text-rose-400">❌ Забагато</span>'}</td>
+                    `;
+                } else if (stage === 3) {
+                    tr.innerHTML = `
+                        <td class="p-2 font-mono text-slate-500">#${log.id}</td>
+                        <td class="p-2">${log.inputs.weight}h</td>
+                        <td class="p-2">${log.inputs.aero}h</td>
+                        <td class="p-2 text-cyan-400 font-bold">${log.inputs.hydra}L</td>
+                        <td class="p-2 font-bold text-cyan-400">${log.fitness}</td>
+                        <td class="p-2 text-right">${log.isVOTS ? '<span class="text-emerald-400">✓ VOTS</span>' : '<span class="text-rose-400">❌ Забагато</span>'}</td>
+                    `;
+                }
+                tbody.appendChild(tr);
+            });
+
+            if (stage === 2) {
+                document.getElementById('s2-vots-count').innerText = votsValidCount;
+            } else if (stage === 3) {
+                document.getElementById('s3-exp-counter').innerText = `${logs.length} / 12 випробувань`;
+                document.getElementById('s3-vots-hydra-count').innerText = votsValidCount;
+            }
+        }
+
+        /* STAGE SUBMISSIONS & SCORING MECHANICS */
+        function submitStage1() {
+            const q1 = document.querySelector('input[name="st1_q1"]:checked')?.value;
+            const q2 = document.querySelector('input[name="st1_q2"]:checked')?.value;
+
+            let score = 0;
+            if (q1 === 'B') score += 50;
+            if (q2 === 'B') score += 50;
+
+            state.scores.stage1 = score;
+            document.getElementById('st1-q1-status').innerText = q1 === 'B' ? 'Правильно ✓' : 'Завершено';
+            document.getElementById('st1-q2-status').innerText = q2 === 'B' ? 'Правильно ✓' : 'Завершено';
+
+            updateTotalScoreDisplay();
+            switchStage(2);
+        }
+
+        function submitStage2() {
+            let score = 0;
+            const logs = state.logs.stage2;
+            const votsCount = logs.filter(l => l.isVOTS).length;
+
+            // Score for laboratory rigor (VOTS adherence)
+            if (logs.length >= 3 && votsCount / logs.length >= 0.7) {
+                score += 100;
+            } else if (votsCount >= 2) {
+                score += 50;
+            }
+
+            // Score for model choices (Run: plateau, Cycle: linear, Jump: plateau)
+            if (state.models.stage2.run === 'plateau') score += 50;
+            if (state.models.stage2.cycle === 'linear') score += 50;
+            if (state.models.stage2.jump === 'plateau') score += 50;
+
+            state.scores.stage2 = score;
+            updateTotalScoreDisplay();
+            switchStage(3);
+        }
+
+        function submitStage3() {
+            let score = 0;
+            const logs = state.logs.stage3;
+            const votsCount = logs.filter(l => l.isVOTS).length;
+
+            // Rigor in Stage 3 (Target: 12 controlled experiments)
+            if (logs.length >= 12 && votsCount >= 8) {
+                score += 200; // Max lab score
+            } else if (logs.length >= 6) {
+                score += 100;
+            }
+
+            // Moderator detection model match (weightlifting strongly depends on hydration)
+            if (state.models.stage3.weight === 'mod_strong') score += 111;
+            if (state.models.stage3.aero === 'mod_weak') score += 100;
+
+            state.scores.stage3 = score;
+            updateTotalScoreDisplay();
+            switchStage(4);
+        }
+
+        function calculateFinalPisaScore() {
+            const total = state.scores.stage1 + state.scores.stage2 + state.scores.stage3;
+            state.scores.total = total;
+
+            document.getElementById('total-score-display').innerText = total;
+            document.getElementById('pisa-final-score').innerText = total;
+
+            document.getElementById('score-st1').innerText = `${state.scores.stage1} / 100 балів`;
+            document.getElementById('score-st2').innerText = `${state.scores.stage2} / 250 балів`;
+            document.getElementById('score-st3').innerText = `${state.scores.stage3} / 411 балів`;
+
+            // Calculate VOTS Adherence Percentage
+            const allLogs = [...state.logs.stage2, ...state.logs.stage3];
+            const totalVots = allLogs.filter(l => l.isVOTS).length;
+            const votsPct = allLogs.length > 0 ? Math.round((totalVots / allLogs.length) * 100) : 0;
+
+            document.getElementById('vots-percentage-bar').style.width = `${votsPct}%`;
+            document.getElementById('vots-percentage-text').innerText = `${votsPct}%`;
+
+            if (votsPct >= 80) {
+                document.getElementById('vots-feedback').innerText = 'Відмінно! Ви послідовно застосовували принцип Vary One Thing at a Time.';
+            } else if (votsPct >= 50) {
+                document.getElementById('vots-feedback').innerText = 'Задовільно. Ви проводили експерименти з контролем змінних лише частково.';
+            } else {
+                document.getElementById('vots-feedback').innerText = 'Увага! Хаотичні експерименти з одночасною зміною багатьох факторів.';
+            }
+
+            // PISA Level Determination Engine
+            let levelBadge = document.getElementById('pisa-level-badge');
+            let descBox = document.getElementById('pisa-level-description-box');
+
+            if (total >= 678) {
+                state.scores.pisaLevel = 'Рівень 6 (Максимальний)';
+                levelBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+                descBox.innerHTML = `
+                    <p class="font-bold text-emerald-400 mb-1">Вітаємо! Досягнуто Рівень 6 (678–761 балів)</p>
+                    <p>Учень демонструє системне наукове мислення. Учень послідовно та безпомилково застосував метод VOTS (позмінної перевірки), успішно ізолював вплив модератора (гідратації) та побудував абсолютно точні цифрові моделі складних фізичних залежностей.</p>
+                `;
+            } else if (total >= 566) {
+                state.scores.pisaLevel = 'Рівні 4–5 (Частковий бал)';
+                levelBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30';
+                descBox.innerHTML = `
+                    <p class="font-bold text-cyan-400 mb-1">Досягнуто Рівень 4–5 (566–645 балів)</p>
+                    <p>Учень розуміє концепцію експериментування та контролю змінних. Проведено серію контрольованих випробувань для більшості активностей, проте виявлення модератора або вибір складних графіків здійснено з незначними похибками.</p>
+                `;
+            } else if (total >= 486) {
+                state.scores.pisaLevel = 'Рівень 3 (Базовий бал)';
+                levelBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30';
+                descBox.innerHTML = `
+                    <p class="font-bold text-amber-400 mb-1">Досягнуто Рівень 3 (~486 балів)</p>
+                    <p>Учень розрізняє спрощені залежності, але проводив експерименти в лабораторії несистемно, часто змінюючи кілька факторів одночасно.</p>
+                `;
+            } else {
+                state.scores.pisaLevel = '0 балів / Підбазовий рівень';
+                levelBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30';
+                descBox.innerHTML = `
+                    <p class="font-bold text-rose-400 mb-1">0 балів</p>
+                    <p>Учень одночасно змінював кілька параметрів у кожному досліді, через що встановити причинно-наслідкові зв'язки та побудувати правильну модель виявилося неможливо.</p>
+                `;
+            }
+            levelBadge.innerText = state.scores.pisaLevel;
+        }
+
+        function updateTotalScoreDisplay() {
+            const total = state.scores.stage1 + state.scores.stage2 + state.scores.stage3;
+            document.getElementById('total-score-display').innerText = total;
+        }
+
+        function resetSimulation() {
+            state.scores = { stage1: 0, stage2: 0, stage3: 0, total: 0, pisaLevel: 'Рівень 0' };
+            state.logs = { stage2: [], stage3: [] };
+            state.models = { stage2: { run: null, cycle: null, jump: null }, stage3: { weight: null, aero: null } };
+            state.lastInputs = { stage2: null, stage3: null };
+
+            renderModelSelectors();
+            renderLogTable(2);
+            renderLogTable(3);
+            updateTotalScoreDisplay();
+            switchStage(1);
+        }
+
+        function showInfoModal() {
+            document.getElementById('info-modal').classList.remove('hidden');
+            document.getElementById('info-modal').classList.add('flex');
+        }
+
+        function closeInfoModal() {
+            document.getElementById('info-modal').classList.add('hidden');
+            document.getElementById('info-modal').classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
